@@ -113,6 +113,15 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){fimAbertura();}});
   }
 
+  // Um pixel a mais: na abertura, um quadradinho escondido faz a tela piscar em pixels e voltar
+  var ovo=$('px-ovo');
+  if(ovo){
+    ovo.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(!ocupado){pixel(function(){});}
+    });
+  }
+
   // Filtro: Destaques / Todos (os fora do destaque ficam apagados, sem mudar de lugar)
   var modo='destaques';
   filtro.innerHTML='<button type="button" data-m="destaques" aria-pressed="true">Destaques</button>'+
@@ -180,6 +189,17 @@
     mostrar(painel);
   });
 
+  // Histórias de vida (menu): abrem o mesmo painel dos projetos
+  function abrirHistoria(detId,titulo,meta){
+    $('p-meta').textContent=meta;
+    $('p-titulo').textContent=titulo;
+    $('p-corpo').innerHTML=$(detId).innerHTML;
+    $('p-sol').hidden=true;
+    mostrar(painel);
+  }
+  $('hist-curitiba').addEventListener('click',function(){menuAberto(false);abrirHistoria('hist-curitiba-det','Curitiba — o começo','história de vida · Curitiba');});
+  $('hist-poa').addEventListener('click',function(){menuAberto(false);abrirHistoria('hist-poa-det','Porto Alegre — hoje','história de vida · Porto Alegre');});
+
   // Menu do nome
   var nome=$('nome'),menu=$('menu');
   function menuAberto(a){menu.hidden=!a;nome.setAttribute('aria-expanded',a?'true':'false');}
@@ -239,16 +259,34 @@
     el.addEventListener('blur',function(){previa(false);});
   });
 
-  // Fotos ampliadas no lado pessoal
+  // Fotos ampliadas no lado pessoal, com navegação dentro do bloco
   var lb=$('lightbox');
+  var grupo=[],gi=0;
+  function mostraFoto(i){
+    gi=(i+grupo.length)%grupo.length;
+    var f=grupo[gi];
+    $('lb-img').src=f.getAttribute('data-g');
+    $('lb-img').alt=f.querySelector('img.g').alt;
+    $('lb-cap').textContent=f.getAttribute('data-cap')||'';
+    var so=grupo.length<2;
+    lb.querySelector('.lb-ant').hidden=so;
+    lb.querySelector('.lb-prox').hidden=so;
+  }
   if(lb){
     pagina.addEventListener('click',function(e){
       var f=e.target.closest('.foto');
       if(!f){return;}
-      $('lb-img').src=f.getAttribute('data-g');
-      $('lb-img').alt=f.querySelector('img.g').alt;
-      $('lb-cap').textContent=f.getAttribute('data-cap')||'';
+      var caixa=f.closest('.fotos');
+      grupo=caixa?[].slice.call(caixa.querySelectorAll('.foto')):[f];
+      mostraFoto(grupo.indexOf(f));
       mostrar(lb);
+      lb.querySelector('[data-fecha]').focus();
+    });
+    lb.querySelector('.lb-ant').addEventListener('click',function(){mostraFoto(gi-1);});
+    lb.querySelector('.lb-prox').addEventListener('click',function(){mostraFoto(gi+1);});
+    lb.addEventListener('keydown',function(e){
+      if(e.key==='ArrowLeft'){mostraFoto(gi-1);}
+      if(e.key==='ArrowRight'){mostraFoto(gi+1);}
     });
     lb.addEventListener('click',function(e){if(e.target===lb){lb.close();}});
     lb.addEventListener('close',function(){document.body.classList.remove('modal');$('lb-img').removeAttribute('src');});
