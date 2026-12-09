@@ -44,7 +44,7 @@ p{margin:0 0 1rem}
 .menu[hidden]{display:none}
 .mi{display:flex;justify-content:space-between;align-items:center;width:100%;padding:.7rem .8rem;background:none;border:0;text-align:left;text-decoration:none;font:500 .95rem var(--b);color:var(--tx);cursor:pointer}
 .mi:hover{background:rgba(255,255,255,.06)}
-.mi span{color:var(--mu)}
+.mi span{color:var(--mu);margin-left:.6rem;flex-shrink:0}
 #abre-sobre{border-bottom:1px solid var(--ln);margin-bottom:.3rem;color:var(--ciano)}
 
 /* ---------- base: filtro ---------- */
