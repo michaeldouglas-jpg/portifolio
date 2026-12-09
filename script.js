@@ -189,16 +189,6 @@
     mostrar(painel);
   });
 
-  // Histórias de vida (menu): abrem o mesmo painel dos projetos
-  function abrirHistoria(detId,titulo,meta){
-    $('p-meta').textContent=meta;
-    $('p-titulo').textContent=titulo;
-    $('p-corpo').innerHTML=$(detId).innerHTML;
-    $('p-sol').hidden=true;
-    mostrar(painel);
-  }
-  $('hist-curitiba').addEventListener('click',function(){menuAberto(false);abrirHistoria('hist-curitiba-det','Curitiba — o começo','história de vida · Curitiba');});
-  $('hist-poa').addEventListener('click',function(){menuAberto(false);abrirHistoria('hist-poa-det','Porto Alegre — hoje','história de vida · Porto Alegre');});
 
   // Menu do nome
   var nome=$('nome'),menu=$('menu');
