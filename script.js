@@ -178,16 +178,57 @@
     d.addEventListener('close',function(){document.body.classList.remove('modal');});
     [].forEach.call(d.querySelectorAll('[data-fecha]'),function(b){b.addEventListener('click',function(){d.close();});});
   });
+  var atual=null,ultimoFoco=null;
+  function montaGaleria(li){
+    var g=$('p-galeria');g.innerHTML='';g.hidden=true;painel.classList.add('sem-galeria');
+    if(li.getAttribute('data-galeria')!=='primeiros-socorros'){return;}
+    function desenha(){
+      if(!window.__galeriaPS){return;}
+      g.innerHTML=window.__galeriaPS.map(function(f,i){
+        return '<figure><button type="button" data-gi="'+i+'" aria-label="Ver em tela cheia: '+f.cap+'"><img src="'+f.src+'" alt="'+f.alt+'" width="960" height="540" loading="lazy" decoding="async"></button><figcaption>'+f.cap+'</figcaption></figure>';
+      }).join('');
+      g.hidden=false;painel.classList.remove('sem-galeria');
+    }
+    if(window.__galeriaPS){desenha();}
+    else{var s=document.createElement('script');s.src='galeria-primeiros-socorros.js';s.onload=desenha;document.head.appendChild(s);}
+  }
+  function abreProjeto(li,empurrar){
+    atual=li;
+    $('p-meta').textContent=li.getAttribute('data-per');
+    $('p-titulo').textContent=li.getAttribute('data-t');
+    $('p-corpo').innerHTML=li.querySelector('.det').innerHTML;
+    $('p-sol').hidden=!li.hasAttribute('data-lock');
+    montaGaleria(li);
+    var i=itens.indexOf(li);
+    $('p-ant').textContent='\u2190 '+itens[(i-1+itens.length)%itens.length].querySelector('.t').textContent;
+    $('p-prox').textContent=itens[(i+1)%itens.length].querySelector('.t').textContent+' \u2192';
+    if(empurrar!==false){try{history.pushState({p:li.getAttribute('data-slug')},'','?p='+li.getAttribute('data-slug'));}catch(e){}}
+    if(!painel.open){mostrar(painel);}
+    painel.querySelector('.painel-in').scrollTop=0;
+  }
   stage.addEventListener('click',function(e){
     var b=e.target.closest('.tile');
     if(!b){return;}
-    var li=b.closest('.item'),titulo=li.getAttribute('data-t');
-    $('p-meta').textContent=li.getAttribute('data-per');
-    $('p-titulo').textContent=titulo;
-    $('p-corpo').innerHTML=li.querySelector('.det').innerHTML;
-    $('p-sol').hidden=!li.hasAttribute('data-lock');
-    mostrar(painel);
+    ultimoFoco=b;
+    abreProjeto(b.closest('.item'));
   });
+  $('p-ant').addEventListener('click',function(){var i=itens.indexOf(atual);abreProjeto(itens[(i-1+itens.length)%itens.length]);});
+  $('p-prox').addEventListener('click',function(){var i=itens.indexOf(atual);abreProjeto(itens[(i+1)%itens.length]);});
+  painel.addEventListener('close',function(){
+    if(new URLSearchParams(location.search).get('p')){try{history.pushState(null,'',location.pathname);}catch(e){}}
+    if(ultimoFoco){ultimoFoco.focus();}
+  });
+  $('p-galeria').addEventListener('click',function(e){
+    var b=e.target.closest('[data-gi]');if(!b||!window.__galeriaPS){return;}
+    grupo=window.__galeriaPS.map(function(f){return{getAttribute:function(k){return k==='data-g'?f.src:f.cap;},querySelector:function(){return{alt:f.alt};}};});
+    mostraFoto(+b.getAttribute('data-gi'));
+    mostrar(lb);lb.querySelector('[data-fecha]').focus();
+  });
+  var slugInicial=new URLSearchParams(location.search).get('p');
+  if(slugInicial){
+    var alvo=itens.filter(function(li){return li.getAttribute('data-slug')===slugInicial;})[0];
+    if(alvo){abreProjeto(alvo,false);}
+  }
 
 
   // Menu do nome
